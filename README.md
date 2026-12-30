@@ -99,6 +99,8 @@ git push -u origin main
 3. **Branch** 选 `main`，目录选 `/docs`，点击 **Save**；
 4. 等待约 1–2 分钟，访问 <https://fenginsist.github.io/3d-cabinet-preview/>。
 
+> 也可以不手动设置：仓库里自带 `.github/workflows/deploy-pages.yml`，每次推送到 `main` 都会自动把 `docs/` 发布到 GitHub Pages（首次运行会自动开启 Pages）。两种方式二选一即可——如果已经用过手动 `Deploy from a branch`，工作流的 `configure-pages` 步骤会跳过。
+
 后续更新只需：
 
 ```bash
@@ -107,6 +109,8 @@ git add docs src scripts
 git commit -m "update: 调整柜体或界面"
 git push
 ```
+
+推送后约 1 分钟自动重新部署；若走手动分支方式，则是仓库分支更新后 Pages 自动重新发布，无需其它操作。
 
 ## 口径说明与免责声明
 
