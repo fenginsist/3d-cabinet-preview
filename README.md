@@ -1,9 +1,9 @@
 # 文誉城 B 户型 · 全屋柜体 3D 预览
 
-一个基于 **Vite + Three.js** 的现代全屋柜体 3D 预览页面：构建产物是**单个自包含的 `site/index.html`**（JS、CSS、GLB 模型全部内联，零外部依赖），可直接用 GitHub Pages 托管分享。
+一个基于 **Vite + Three.js** 的现代全屋柜体 3D 预览页面：构建产物是**单个自包含的 `docs/index.html`**（JS、CSS、GLB 模型全部内联，零外部依赖），可直接用 GitHub Pages 托管分享。
 
 - 在线预览（开启 Pages 后生效）：<https://fenginsist.github.io/3d-cabinet-preview/>
-- 交付物：`site/index.html`（约 6.5 MB，gzip 后约 1.67 MB，可离线双击打开）
+- 交付物：`docs/index.html`（约 6.5 MB，gzip 后约 1.67 MB，可离线双击打开）
 - 项目文档：`document/`（含 [GitHub Pages 详解与开启指南](document/github-pages-guide.md)）
 
 ## 预览内容
@@ -41,7 +41,7 @@
 ## 技术实现
 
 - **渲染**：Three.js 0.188（`OrbitControls`、`GLTFLoader`、`RoomEnvironment` + `PMREMGenerator` 本地生成 IBL、`ACESFilmicToneMapping`、`PCFShadowMap`、`Raycaster` 拾取、`camera.setViewOffset` 为桌面端侧栏让出视线）。
-- **单文件**：`vite-plugin-singlefile` 内联 JS/CSS，`assetsInlineLimit` 设为超大值把 GLB 以 data URL 内联进包内，`build.outDir: 'site'`，产物只有 `site/index.html` 一个文件。
+- **单文件**：`vite-plugin-singlefile` 内联 JS/CSS，`assetsInlineLimit` 设为超大值把 GLB 以 data URL 内联进包内，`build.outDir: 'docs'`，产物只有 `docs/index.html` 一个文件。
 - **模型**：`scripts/build-cabinet-model.mjs` 用 Node 程序化生成 GLB——`sharp` 生成胡桃木 / 橡木 / 烟熏橡木 / 亮光砖 / 厨卫砖 / 岩板 / 亚麻等 9 套 PBR 贴图，`three` 几何体（`BoxGeometry`、`RoundedBoxGeometry`、`CylinderGeometry`、`TorusGeometry`、`LatheGeometry`、`ExtrudeGeometry`）按「节点分组 × 材质」合并，再经 `@gltf-transform/core` + `KHRONOS_EXTENSIONS`（含 `KHR_materials_emissive_strength` 灯带自发光）输出 GLB。当前模型 4.13 MB、80,340 三角面、96,474 顶点、198 primitives。
 - **页面**：原生 JS + CSS（无前端框架），暖色杂志风界面，毛玻璃面板，响应式适配桌面、平板与手机，支持 `prefers-reduced-motion`。
 
@@ -51,7 +51,7 @@
 npm install        # 安装依赖
 npm run model      # 可选：重新生成 GLB 与柜体元数据（约 3 秒）
 npm run dev        # 开发预览 http://127.0.0.1:5173
-npm run build      # 构建单文件产物 site/index.html
+npm run build      # 构建单文件产物 docs/index.html
 npm run preview    # 本地预览构建产物 http://127.0.0.1:4173
 ```
 
@@ -61,7 +61,7 @@ npm run preview    # 本地预览构建产物 http://127.0.0.1:4173
 
 ```
 .
-├── site/
+├── docs/
 │   └── index.html               # 构建产物：单文件、自包含，GitHub Pages 发布目录
 ├── document/
 │   ├── github-pages-guide.md    # GitHub Pages 详解与开启指南
@@ -100,16 +100,16 @@ git push -u origin main
 
 1. 打开 <https://github.com/fenginsist/3d-cabinet-preview> → **Settings** → 左侧 **Pages**；
 2. **Build and deployment** → **Source** 选 `Deploy from a branch`；
-3. **Branch** 选 `main`，目录选 `/site`，点击 **Save**；
+3. **Branch** 选 `main`，目录选 `/docs`，点击 **Save**；
 4. 等待约 1–2 分钟，访问 <https://fenginsist.github.io/3d-cabinet-preview/>。
 
-> 本仓库采用 `Deploy from a branch`（`main` + `/site`）发布，不依赖 Actions 工作流。更详细的原理、配额与排错见 [`document/github-pages-guide.md`](document/github-pages-guide.md)。
+> 为什么是 `docs/`：GitHub Pages 的「Deploy from a branch」只允许选择分支的 `/ (root)` 或 `/docs` 两个目录（不支持自定义子目录），所以构建输出沿用 GitHub 官方约定的 `docs/`。项目说明文档单独放在 `document/`，与构建输出分离，互不影响。本仓库不依赖 Actions 工作流；更详细的原理、配额与排错见 [`document/github-pages-guide.md`](document/github-pages-guide.md)。
 
 后续更新只需：
 
 ```bash
 npm run build
-git add site src scripts
+git add docs src scripts
 git commit -m "update: 调整柜体或界面"
 git push
 ```

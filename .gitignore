@@ -13,5 +13,5 @@ dist/
 # 户型原始资料（含个人合同/图纸 PDF，不建议上传到公开仓库）
 00-文誉城-户型图相关资料/
 
-# 注意：site/ 是 GitHub Pages 的发布目录（构建产物），必须提交，请勿忽略；
+# 注意：docs/ 是 GitHub Pages 的发布目录（构建产物），必须提交，请勿忽略；
 # document/ 存放项目文档（如 GitHub Pages 指南），与构建输出分离，不会被 npm run build 清空。
