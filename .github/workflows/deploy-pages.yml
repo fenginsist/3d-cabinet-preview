@@ -29,10 +29,10 @@ jobs:
         with:
           enablement: true
 
-      - name: Upload docs/ as Pages artifact
+      - name: Upload site/ as Pages artifact
         uses: actions/upload-pages-artifact@v3
         with:
-          path: docs
+          path: site
 
       - name: Deploy to GitHub Pages
         id: deployment
