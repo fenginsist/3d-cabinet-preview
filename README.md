@@ -103,7 +103,7 @@ git push -u origin main
 3. **Branch** 选 `main`，目录选 `/site`，点击 **Save**；
 4. 等待约 1–2 分钟，访问 <https://fenginsist.github.io/3d-cabinet-preview/>。
 
-> 也可以不手动设置：仓库里自带 `.github/workflows/deploy-pages.yml`，每次推送到 `main` 都会自动把 `site/` 发布到 GitHub Pages（首次运行会自动开启 Pages）。更详细的原理、配额与排错见 [`document/github-pages-guide.md`](document/github-pages-guide.md)。两种方式二选一即可——如果已经用过手动 `Deploy from a branch`，工作流的 `configure-pages` 步骤会跳过；若工作流因排队或权限原因没有完成，手动分支方式不受影响（工作流那次运行失败可直接忽略或取消）。
+> 本仓库采用 `Deploy from a branch`（`main` + `/site`）发布，不依赖 Actions 工作流。更详细的原理、配额与排错见 [`document/github-pages-guide.md`](document/github-pages-guide.md)。
 
 后续更新只需：
 
@@ -114,7 +114,7 @@ git commit -m "update: 调整柜体或界面"
 git push
 ```
 
-推送后约 1 分钟自动重新部署；若走手动分支方式，则是仓库分支更新后 Pages 自动重新发布，无需其它操作。
+推送后约 1 分钟 Pages 会自动重新发布，无需其它操作。
 
 ## 口径说明与免责声明
 

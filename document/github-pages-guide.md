@@ -1,8 +1,10 @@
 # GitHub Pages 详解：是什么、有什么用、怎么开启
 
-> 本文以本仓库 `fenginsist/3d-cabinet-preview` 为例，结合 `.github/workflows/deploy-pages.yml` 说明。
+> 本文以本仓库 `fenginsist/3d-cabinet-preview` 为例说明。
 >
 > 📁 目录约定：站点的构建与发布目录是 `site/`（Vite `build.outDir: 'site'`，`emptyOutDir: true`，`npm run build` 只清空并重建 `site/`）；本指南与配套截图放在 `document/`，不会被构建清空，也不随站点发布。
+>
+> ✅ 当前发布方式：**Deploy from a branch → `main` + `/site`**。仓库里已不再包含 `.github/workflows/deploy-pages.yml`，下文「方式 B：GitHub Actions」仅作为知识讲解与备选方案参考；如要启用，需要先把该工作流文件加回仓库。
 
 ---
 
@@ -140,7 +142,7 @@ GitHub 的 Pages CDN（Fastly）→  https://<用户名>.github.io/<仓库名>/
 > - 选 `Deploy from a branch → main → /site`：每次 `main` 分支变动，Pages 自动把 `/site` 发布出去；**不需要 workflow**，Actions 里的部署任务会因源不是 Actions 而失败或跳过（视配置而定）。适合「本地构建好、提交 site 就完事」。
 > - 选 `GitHub Actions`：由工作流负责部署（见方式 B），`/site` 不再被自动发布，但工作流每次都会把最新的 `site/` 传上去，效果一样且可控。
 
-### 方式 B：GitHub Actions 自动部署（本仓库当前方案）
+### 方式 B：GitHub Actions 自动部署（备选方案，本仓库当前未启用）
 
 仓库里的 `.github/workflows/deploy-pages.yml` 已经写好了标准三步：`configure-pages` → `upload-pages-artifact` → `deploy-pages`。逐段解读：
 
@@ -289,8 +291,8 @@ curl -X POST -H "Authorization: Bearer $GITHUB_TOKEN" \
 1. **`site/` 是纯构建产物**：Vite `build.outDir: 'site'` 且 `emptyOutDir: true`，`npm run build` 会清空并重建 `site/`，里面只有 `index.html` 一个文件。文档与配图放在 `document/`（本文件与 `document/images/`），与构建输出完全分离，构建不会动它们；新增文档也请放 `document/`，不要放进 `site/`。
 2. **公开范围仅限 `site/`**：发布目录里只有单文件页面 `index.html`，本指南在 `document/` 中不会出现在站点上。但仓库本身是公开的，请继续确保 `00-文誉城-户型图相关资料/` 不被提交（`.gitignore` 已排除，且不要对它执行 `git add -f`）。
 3. **单文件产物的体积**：`site/index.html` 约 6.5 MB，GLB 模型以 data URL 内联。GitHub Pages 默认会做 gzip 压缩（实际传输约 1.67 MB），但首次打开仍需下载完整文件，移动端弱网下会慢几秒。若今后想更快，可把模型单独放文件并懒加载，但要改用非单文件构建并确认相对路径。
-4. **两种发布源不要混用**：既然已经采用 Actions 工作流，`Settings → Pages → Source` 应选 **GitHub Actions**；若选了 `Deploy from a branch`，由工作流部署的方式就不再生效（反之亦然）。切换后需要重新触发一次部署。
-5. **更新流程**（Actions 方式）：
+4. **两种发布源不要混用**：本仓库当前使用 `Deploy from a branch → main + /site`，不依赖 Actions；若改用 Actions 方式，需先把 `.github/workflows/deploy-pages.yml` 加回仓库、再把 `Settings → Pages → Source` 切到 **GitHub Actions** 并重新触发一次部署（反之亦然）。
+5. **更新流程**（分支方式，本仓库当前采用）：
 
    ```bash
    npm run build                 # 重新生成 site/index.html
@@ -326,8 +328,8 @@ curl -X POST -H "Authorization: Bearer $GITHUB_TOKEN" \
 
 ## 10. 上线检查清单（本仓库）
 
-- [ ] `Settings → Pages → Source` 已选择 `GitHub Actions`（或完整配置方式 B2 的 PAT + `enablement: true`）
-- [ ] 工作流运行记录为绿色，`deploy-pages` 步骤输出 `page_url`
+- [ ] `Settings → Pages → Source` 已选择 `Deploy from a branch`，Branch 为 `main`、目录为 `/site`（勿选 `/(root)` 或已删除的 `/docs`）
+- [ ] `pages build and deployment` 运行变绿（也可以用 Actions 方式，但需先加回工作流文件）
 - [ ] `curl -I https://fenginsist.github.io/3d-cabinet-preview/` 返回 `200`
 - [ ] 浏览器打开页面，3D 模型加载正常、控制台无报错
 - [ ] 手机端打开正常（清单抽屉、底部浮层、双指缩放）
